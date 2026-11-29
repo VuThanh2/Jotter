@@ -6,7 +6,7 @@ A cross-platform note-taking app for **Web** and **Android**, built from a singl
 | --- | --- |
 | **Web app** | <https://jotter-frontend-nine.vercel.app> (hosted on Vercel) |
 | **API** | <https://jotter-production-15293941.up.railway.app> (hosted on Railway) |
-| **Android APK** | `app-release.apk` |
+| **Android APK** | `Jotter.apk` |
 | **Supported platforms** | Web (Chrome, Edge, Firefox) · Android |
 
 ## Overview
