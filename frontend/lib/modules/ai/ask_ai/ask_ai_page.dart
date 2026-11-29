@@ -11,6 +11,7 @@ import 'package:jotter/modules/ai/ask_ai/ask_ai_cubit.dart';
 import 'package:jotter/modules/ai/ask_ai/ask_ai_state.dart';
 import 'package:jotter/modules/ai/ask_ai/citation_chip.dart';
 import 'package:jotter/shared/lib/ai_text.dart';
+import 'package:jotter/shared/lib/shortcut_keys.dart';
 import 'package:jotter/shared/widgets/page_shortcuts.dart';
 import 'package:jotter/shared/widgets/state_views.dart';
 
@@ -115,8 +116,8 @@ class _AskAiViewState extends State<_AskAiView> {
     return PageShortcuts(
       autofocus: true,
       bindings: {
-        const SingleActivator(LogicalKeyboardKey.enter, control: true): _ask,
-        const SingleActivator(LogicalKeyboardKey.enter, meta: true): _ask,
+        ShortcutKeys.primary(LogicalKeyboardKey.enter, includeRepeats: false):
+            _ask,
       },
       child: BlocBuilder<AskAiCubit, AskAiState>(
         builder: (context, state) => SingleChildScrollView(
@@ -499,8 +500,7 @@ class _AnswerCard extends StatelessWidget {
 /// Phones are used by touch, where a keyboard shortcut is only noise.
 String? get _shortcutHint => switch (defaultTargetPlatform) {
   TargetPlatform.android || TargetPlatform.iOS => null,
-  TargetPlatform.macOS => '⌘ + Enter to ask',
-  _ => 'Ctrl + Enter to ask',
+  _ => '${ShortcutKeys.primaryLabel} + Enter to ask',
 };
 
 /// How Ask AI works, for the side column on wide screens.

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jotter/app/routes/app_router.dart';
@@ -12,6 +13,7 @@ import 'package:jotter/modules/profile/preferences/preferences_state.dart';
 import 'package:jotter/modules/profile/preferences/preferences_store.dart';
 import 'package:jotter/modules/sharing/shared_with_me/share_announcer.dart';
 import 'package:jotter/shared/lib/session.dart';
+import 'package:jotter/shared/lib/shortcut_keys.dart';
 
 class JotterApp extends StatefulWidget {
   const JotterApp({super.key, this.sessionStore, this.openWorkspace});
@@ -34,7 +36,14 @@ class _JotterAppState extends State<JotterApp> {
   late final GoRouter _router = createAppRouter(_session);
 
   @override
+  void initState() {
+    super.initState();
+    HardwareKeyboard.instance.addHandler(ShortcutKeys.guardBrowserKeys);
+  }
+
+  @override
   void dispose() {
+    HardwareKeyboard.instance.removeHandler(ShortcutKeys.guardBrowserKeys);
     _router.dispose();
     _preferences.close();
     _session.close();
@@ -44,6 +53,7 @@ class _JotterAppState extends State<JotterApp> {
   void _bindPreferences(BuildContext context, SessionState state) {
     _preferences.bind(
       state is SessionActive ? PreferencesApi(state.remote) : null,
+      updates: state is SessionActive ? state.workspace.synced : null,
     );
   }
 
@@ -91,10 +101,23 @@ class _SessionGate extends StatefulWidget {
 class _SessionGateState extends State<_SessionGate> {
   OfflineNoteRepository? _workspace;
 
+  // Coming back to the app (or its browser tab) syncs at once instead of
+  // waiting for the next poll, so edits from another device show up quickly.
+  late final AppLifecycleListener _lifecycle;
+
   @override
   void initState() {
     super.initState();
     _workspace = context.read<SessionCubit>().workspace;
+    _lifecycle = AppLifecycleListener(
+      onResume: () => _workspace?.synchronize(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
   }
 
   void _sessionChanged(BuildContext context, SessionState state) {
