@@ -84,14 +84,15 @@ Jotter/
 ### 1. Configure environment
 
 ```bash
-cp .env.example .env
+cp .env.example .env        # Windows cmd: copy .env.example .env
 ```
 
 Then fill in `.env`:
 
 | Variable | Description |
 | --- | --- |
-| `Jwt__Secret` | **Required.** At least 32 random characters (e.g. `openssl rand -base64 48`). |
+| `Jwt__Secret` | **Required.** At least 32 random characters, e.g. `openssl rand -base64 48`, or in PowerShell `[Convert]::ToBase64String([byte[]](1..48 \| % { Get-Random -Max 256 }))`. |
+| `POSTGRES_PORT`, `API_PORT` | Optional host ports (default `5432` and `8080`). If PostgreSQL is already installed on the machine, set `POSTGRES_PORT=5433`. |
 | `Email__*` | SMTP settings. If `Email__Host` is empty, activation and OTP codes are only written to the API log. |
 | `Email__MailjetApiKey`, `Email__MailjetSecretKey` | Deployment only. Railway blocks outbound SMTP on the Free/Hobby plans, so when both keys are set the API sends mail through Mailjet's HTTPS API instead (`Email__From` must be a sender verified in Mailjet). |
 | `Llm__ApiKey` | Gemini API key. Without it, the AI features are unavailable and everything else still works. |
@@ -102,15 +103,32 @@ Then fill in `.env`:
 docker compose up -d --build
 ```
 
+If `POSTGRES_PASSWORD` was changed after the first run, recreate the database first (this deletes local data):
+
+```bash
+docker compose down -v
+docker compose up -d --build
+```
+
 The API runs at `http://localhost:8080` and sets up the database and demo data on startup. To check that it is up, open `http://localhost:8080/health`. Swagger UI is at `/swagger` in Development.
 
 <details>
 <summary>Alternative: run the API with <code>dotnet run</code></summary>
 
+`dotnet run` does not read `.env`, so set the variables in the same terminal. Use the `POSTGRES_PASSWORD` and `POSTGRES_PORT` from `.env`.
+
 ```bash
 docker compose up -d postgres
 cd backend
-# set ConnectionStrings__Default and Jwt__Secret (and optionally Llm__ApiKey) as environment variables
+
+# Bash
+export ConnectionStrings__Default="Host=localhost;Port=5432;Database=jotter;Username=jotter;Password=change-me"
+export Jwt__Secret="<at least 32 characters>"
+
+# PowerShell
+$env:ConnectionStrings__Default = "Host=localhost;Port=5432;Database=jotter;Username=jotter;Password=change-me"
+$env:Jwt__Secret = "<at least 32 characters>"
+
 dotnet run --project src/Jotter.Api --launch-profile http
 ```
 
