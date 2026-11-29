@@ -32,6 +32,7 @@ import 'package:jotter/modules/sync/sync_status/sync_status_sheet.dart';
 import 'package:jotter/shared/lib/file_service.dart';
 import 'package:jotter/shared/widgets/note_card.dart';
 import 'package:jotter/shared/widgets/page_frame.dart';
+import 'package:jotter/shared/lib/shortcut_keys.dart';
 import 'package:jotter/shared/widgets/page_shortcuts.dart';
 import 'package:jotter/shared/widgets/adaptive_scaffold.dart';
 import 'package:jotter/shared/widgets/state_views.dart';
@@ -183,9 +184,7 @@ class _NoteEditorViewState extends State<_NoteEditorView> {
           autofocus: !_bloc.startsBlank,
           bindings: {
             const SingleActivator(LogicalKeyboardKey.escape): _close,
-            const SingleActivator(LogicalKeyboardKey.keyS, control: true):
-                _flush,
-            const SingleActivator(LogicalKeyboardKey.keyS, meta: true): _flush,
+            ShortcutKeys.primary(LogicalKeyboardKey.keyS): _flush,
           },
           child: PopScope(
             onPopInvokedWithResult: (_, _) => _flush(),

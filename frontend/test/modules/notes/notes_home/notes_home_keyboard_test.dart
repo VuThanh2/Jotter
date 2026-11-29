@@ -116,6 +116,42 @@ void main() {
     expect(find.text('Editor open'), findsOneWidget);
   });
 
+  testWidgets('holding Alt+N down opens a single note', (tester) async {
+    await _pump(tester);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.keyN);
+    for (var i = 0; i < 3; i++) {
+      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.keyN);
+    }
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.keyN);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+    await tester.pumpAndSettle();
+    expect(find.text('Editor open', skipOffstage: false), findsOneWidget);
+  });
+
+  testWidgets('on macOS ⌘K searches and Ctrl+K is left to the text field', (
+    tester,
+  ) async {
+    await _pump(tester);
+    await tester.tapAt(const Offset(700, 560));
+    await tester.pump();
+    final page = FocusManager.instance.primaryFocus;
+
+    await _press(
+      tester,
+      LogicalKeyboardKey.controlLeft,
+      LogicalKeyboardKey.keyK,
+    );
+    expect(FocusManager.instance.primaryFocus, same(page));
+
+    await _press(tester, LogicalKeyboardKey.metaLeft, LogicalKeyboardKey.keyK);
+    expect(
+      FocusManager.instance.primaryFocus?.context
+          ?.findAncestorWidgetOfExactType<EditableText>(),
+      isNotNull,
+    );
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
   testWidgets('shortcuts work again after closing the editor', (tester) async {
     final router = await _pump(tester);
     await _press(tester, LogicalKeyboardKey.altLeft, LogicalKeyboardKey.keyN);

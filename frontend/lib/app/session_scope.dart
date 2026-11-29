@@ -35,6 +35,7 @@ class SessionScope extends StatelessWidget {
           create: (context) => MeCubit(
             MeApi(workspace.remote),
             onAccountChanged: context.read<SessionCubit>().accountChanged,
+            updates: workspace.synced,
           )..refresh(),
         ),
         BlocProvider(create: (_) => SyncStatusCubit(workspace.syncStatus)),

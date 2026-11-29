@@ -89,6 +89,12 @@ class OfflineNoteRepository extends NoteRepository {
 
   /// Fires whenever cached notes or labels change, locally or from the server.
   Stream<void> get changes => _changes.stream;
+
+  /// Fires after each successful round trip with the server: the periodic
+  /// poll, a realtime signal, or the app coming back to the foreground.
+  Stream<void> get synced => _events.stream
+      .where((event) => event['type'] == 'workspaceSynced')
+      .map((_) {});
   JotterNote? cachedNote(String id) => _notes[id];
 
   void _notifyChanged() {

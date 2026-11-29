@@ -21,6 +21,7 @@ import 'package:jotter/shared/widgets/adaptive_scaffold.dart';
 import 'package:jotter/shared/widgets/note_card.dart';
 import 'package:jotter/shared/widgets/note_collection.dart';
 import 'package:jotter/shared/widgets/note_search_bar.dart';
+import 'package:jotter/shared/lib/shortcut_keys.dart';
 import 'package:jotter/shared/widgets/page_shortcuts.dart';
 import 'package:jotter/shared/widgets/permission_badge.dart';
 import 'package:jotter/shared/widgets/state_views.dart';
@@ -106,14 +107,8 @@ class _NotesHomeViewState extends State<_NotesHomeView> {
   Widget build(BuildContext context) => PageShortcuts(
     autofocus: true,
     bindings: {
-      const SingleActivator(LogicalKeyboardKey.keyN, control: true): _newNote,
-      const SingleActivator(LogicalKeyboardKey.keyN, meta: true): _newNote,
-      // Browsers keep Ctrl+N for a new window.
-      const SingleActivator(LogicalKeyboardKey.keyN, alt: true): _newNote,
-      const SingleActivator(LogicalKeyboardKey.keyK, control: true):
-          _searchFocus.requestFocus,
-      const SingleActivator(LogicalKeyboardKey.keyK, meta: true):
-          _searchFocus.requestFocus,
+      for (final activator in ShortcutKeys.newNote) activator: _newNote,
+      ShortcutKeys.primary(LogicalKeyboardKey.keyK): _searchFocus.requestFocus,
     },
     child: Scaffold(
       floatingActionButton: context.isCompact

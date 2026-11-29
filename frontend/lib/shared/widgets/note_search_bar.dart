@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:jotter/app/theme/app_theme.dart';
+import 'package:jotter/shared/lib/shortcut_keys.dart';
 
 class NoteSearchBar extends StatelessWidget {
   const NoteSearchBar({
@@ -46,11 +47,7 @@ class NoteSearchBar extends StatelessWidget {
                 },
               )
             : shortcutHint && !_touchPlatform
-            ? _Keycap(
-                defaultTargetPlatform == TargetPlatform.macOS
-                    ? '⌘ K'
-                    : 'Ctrl K',
-              )
+            ? _Keycap('${ShortcutKeys.primaryLabel} K')
             : null;
         return TextField(
           controller: controller,
